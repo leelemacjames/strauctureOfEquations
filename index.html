@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On the Structure of Equations</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400&display=swap');
+
+  :root {
+    --bg: #0d0f12;
+    --bg-card: #141820;
+    --bg-card-hover: #1a1f2a;
+    --text: #c8cdd6;
+    --text-dim: #6b7280;
+    --text-bright: #e8ecf2;
+    --accent-y10: #e09f3e;
+    --accent-y11: #9b5de5;
+    --accent-dp: #00bbf9;
+    --accent-ug: #f15bb5;
+    --border: #1e2530;
+    --border-glow: rgba(200,205,214,0.08);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  .hero {
+    min-height: 55vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 4rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 600px 400px at 30% 40%, rgba(224,159,62,0.06), transparent),
+      radial-gradient(ellipse 500px 500px at 70% 60%, rgba(155,93,229,0.05), transparent);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    color: var(--text-bright); letter-spacing: -0.02em;
+    line-height: 1.2; margin-bottom: 1rem;
+  }
+  .hero .subtitle {
+    font-family: var(--serif); font-style: italic;
+    font-size: 1.1rem; color: var(--text-dim);
+    max-width: 560px; margin-bottom: 2rem;
+  }
+  .hero .byline {
+    font-family: var(--mono); font-size: 0.75rem;
+    color: var(--text-dim); letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .level-nav {
+    display: flex; justify-content: center; gap: 0;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg); backdrop-filter: blur(12px);
+  }
+  .level-tab {
+    font-family: var(--mono); font-size: 0.72rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 1rem 1.5rem; cursor: pointer;
+    border: none; background: none; color: var(--text-dim);
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+  .level-tab:hover { color: var(--text); }
+  .level-tab.active { color: var(--text-bright); }
+  .level-tab[data-level="y10"].active { border-bottom-color: var(--accent-y10); }
+  .level-tab[data-level="y11"].active { border-bottom-color: var(--accent-y11); }
+  .level-tab[data-level="dp"].active  { border-bottom-color: var(--accent-dp); }
+  .level-tab[data-level="ug"].active  { border-bottom-color: var(--accent-ug); }
+  .level-tab .dot {
+    display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; margin-right: 6px; vertical-align: middle;
+  }
+  .level-tab[data-level="y10"] .dot { background: var(--accent-y10); }
+  .level-tab[data-level="y11"] .dot { background: var(--accent-y11); }
+  .level-tab[data-level="dp"]  .dot { background: var(--accent-dp); }
+  .level-tab[data-level="ug"]  .dot { background: var(--accent-ug); }
+
+  .level-section {
+    max-width: 900px; margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    display: none;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .level-section.visible { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .level-section h2 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 2rem; color: var(--text-bright);
+    margin-bottom: 0.4rem;
+  }
+  .level-section h3 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 1.4rem; color: var(--text-bright);
+    margin: 2.5rem 0 0.8rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .level-section .level-badge {
+    font-family: var(--mono); font-size: 0.7rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.25rem 0.7rem; border-radius: 3px;
+    display: inline-block; margin-bottom: 2rem;
+  }
+  [data-level="y10"] .level-badge { background: rgba(224,159,62,0.15); color: var(--accent-y10); }
+  [data-level="y11"] .level-badge { background: rgba(155,93,229,0.15); color: var(--accent-y11); }
+  [data-level="dp"]  .level-badge { background: rgba(0,187,249,0.15);  color: var(--accent-dp); }
+  [data-level="ug"]  .level-badge { background: rgba(241,91,181,0.15); color: var(--accent-ug); }
+
+  .prose { margin-bottom: 2rem; }
+  .prose p { margin-bottom: 1rem; max-width: 680px; }
+  .prose .highlight {
+    border-left: 2px solid var(--text-dim);
+    padding-left: 1.2rem; font-family: var(--serif);
+    font-style: italic; font-size: 1.05rem;
+    color: var(--text-dim); margin: 1.5rem 0; max-width: 620px;
+  }
+
+  .mindmap-container {
+    position: relative; width: 100%;
+    margin: 2rem 0 3rem;
+    border: 1px solid var(--border);
+    border-radius: 6px; background: var(--bg-card);
+    overflow: hidden;
+  }
+  .mindmap-container canvas { display: block; width: 100%; }
+  .mindmap-label {
+    font-family: var(--mono); font-size: 0.65rem;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-dim); padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .mindmap-hint {
+    font-family: var(--sans); font-size: 0.65rem;
+    color: var(--text-dim); opacity: 0.6;
+    text-transform: none; letter-spacing: 0;
+  }
+
+  .eq-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.5rem 1.8rem;
+    margin: 1.5rem 0; transition: border-color 0.3s;
+  }
+  .eq-card:hover { border-color: var(--border-glow); }
+  .eq-card .eq-title {
+    font-family: var(--mono); font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-dim); margin-bottom: 0.6rem;
+  }
+  .eq-card .eq-note {
+    font-size: 0.82rem; color: var(--text-dim); margin-top: 0.4rem; max-width: 620px;
+  }
+  .eq-card .katex-display { margin: 0.5rem 0; }
+
+  .fickle-aside {
+    background: rgba(224,159,62,0.06);
+    border: 1px solid rgba(224,159,62,0.15);
+    border-radius: 6px; padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0; max-width: 680px;
+  }
+  .fickle-aside .aside-title {
+    font-family: var(--mono); font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--accent-y10); margin-bottom: 0.6rem;
+  }
+  .fickle-aside p { margin-bottom: 0.7rem; font-size: 0.92rem; }
+  .fickle-aside p:last-child { margin-bottom: 0; }
+
+  .thought-exp {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-y10);
+    border-radius: 0 6px 6px 0; padding: 1.4rem 1.6rem;
+    margin: 1.5rem 0; max-width: 680px;
+    font-family: var(--serif); font-size: 1rem;
+    line-height: 1.7; color: var(--text);
+  }
+  .thought-exp .te-label {
+    font-family: var(--mono); font-size: 0.65rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--accent-y10); margin-bottom: 0.6rem;
+    font-style: normal;
+  }
+  .thought-exp em { color: var(--text-bright); }
+
+  .cross-link {
+    display: inline-block; margin-top: 0.8rem;
+    font-family: var(--mono); font-size: 0.7rem;
+    letter-spacing: 0.05em; color: var(--accent-y10);
+    text-decoration: none; border-bottom: 1px solid rgba(224,159,62,0.3);
+    transition: border-color 0.3s;
+  }
+  .cross-link:hover { border-bottom-color: var(--accent-y10); }
+
+  .notation-aside {
+    background: rgba(155,93,229,0.06);
+    border: 1px solid rgba(155,93,229,0.15);
+    border-radius: 6px; padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0; max-width: 680px;
+  }
+  .notation-aside .aside-title {
+    font-family: var(--mono); font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--accent-y11); margin-bottom: 0.6rem;
+  }
+  .notation-aside p { margin-bottom: 0.7rem; font-size: 0.92rem; }
+  .notation-aside p:last-child { margin-bottom: 0; }
+
+  .advance-row {
+    display: flex; justify-content: flex-end;
+    margin-top: 2rem; padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .advance-btn {
+    font-family: var(--mono); font-size: 0.72rem;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.7rem 1.5rem; border: 1px solid var(--border);
+    background: none; color: var(--text);
+    border-radius: 4px; cursor: pointer; transition: all 0.3s;
+  }
+  .advance-btn:hover { background: var(--bg-card); color: var(--text-bright); }
+
+  .node-tooltip {
+    position: fixed; background: #1a1f2a;
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 0.6rem 0.9rem; font-family: var(--sans);
+    font-size: 0.78rem; color: var(--text);
+    max-width: 280px; pointer-events: none;
+    opacity: 0; transition: opacity 0.2s;
+    z-index: 200; line-height: 1.5;
+  }
+  .node-tooltip.show { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .level-tab { padding: 0.8rem 0.6rem; font-size: 0.6rem; }
+    .level-section { padding: 2rem 1.2rem 3rem; }
+    .level-section h2 { font-size: 1.5rem; }
+    .level-section h3 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>On the Structure of Equations</h1>
+  <p class="subtitle">A disorientating story of hot rods, bent rays and dodgy oscillators.</p>
+  <p class="byline">Lee McCulloch-James &middot; 2019 &middot; Rebuilt 2026</p>
+</div>
+
+<nav class="level-nav">
+  <button class="level-tab active" data-level="y10"><span class="dot"></span>Year 10</button>
+  <button class="level-tab" data-level="y11"><span class="dot"></span>Year 11</button>
+  <button class="level-tab" data-level="dp"><span class="dot"></span>Diploma</button>
+  <button class="level-tab" data-level="ug"><span class="dot"></span>Undergrad</button>
+</nav>
+
+<div class="node-tooltip" id="tooltip"></div>
+
+<!-- ======================== YEAR 10 ======================== -->
+<section class="level-section visible" data-level="y10">
+  <span class="level-badge">Year 10 &middot; Senses, Observation and Fickle Stuff</span>
+  <h2>How Do We Know What We Know?</h2>
+
+  <div class="prose">
+    <p>Physics begins with your senses. Touch tells you a table is solid. Sight tells you a straw in water looks bent. Both are "right" in their own way, but neither gives the full picture.</p>
+    <p>The bent straw is straight to the touch. The "hot" metal rod might actually be cooler than your hand. We resolve these conflicts not by picking a favourite sense, but by reasoning about what is happening underneath.</p>
+  </div>
+
+  <h3>Three Pillars: Touch, Sight and Reasoning</h3>
+  <div class="prose">
+    <p>It is primarily touch and sight that resolve the universe into <em>stuff</em> and the relative spaces between that stuff. The knowledge that contact with bounded materials is illusory (it is electrostatic, not mechanical) does not diminish our convictions. We trust touch. We trust sight. When they disagree, we reason.</p>
+    <p>Consider a rod half-submerged in water. Sight says it is bent. Touch says it is straight. We explain away the disagreement by invoking <em>refraction</em>: light changes direction at the boundary between water and air. We would similarly explain away the illusory "hotness" of a rod that is in reality cooler than our fingers.</p>
+    <p>Burning paper loses mass. Burning iron wool gains it. But from a broader view, mass is conserved. This is the first big move in physics: asserting <strong>structural similarities</strong> across different phenomena.</p>
+    <p class="highlight">
+      "The object of geometry is the study of a particular group; but the general concept of group pre-exists in our minds, imposed on us not as a form of our sensitiveness, but as a form of our understanding."
+      <br>&mdash; Henri Poincare, <em>Science and Hypothesis</em> (1905)
+    </p>
+  </div>
+
+  <h3>But All Is Not What It Seems</h3>
+  <div class="prose">
+    <p>So far so good. We observe, we reason, we find patterns. But there is a deeper problem. It is not just that our senses can <em>mislead</em> us. It is that what we find depends on <em>how we look</em>.</p>
+  </div>
+
+  <div class="thought-exp">
+    <div class="te-label">The Snowflake Thought Experiment</div>
+    <p>White flakes falling. I stretch out my arm, examine them, discovering they are merely drops of liquid water.</p>
+    <p>Now, instead I allow them to fall on a sheet of cold metal and observe a dusting of snow crystals, then on a sheet of ice the particles are cast as frozen. A red hot plate later reveals them as hot spheres of liquid, then a roaring fire claims them as puffs of steam.</p>
+    <p style="margin-top:0.8rem; color:var(--text-dim);">&mdash; Adapted from H. Levy, <em>The Universe of Science</em></p>
+  </div>
+
+  <div class="prose">
+    <p>What is the state of those white things <em>in themselves</em>? We probed them variously and determined them to be solid, liquid, vapour. The same substance reveals different macroscopic states depending on how we encounter it.</p>
+    <p>Is water <em>really</em> a solid, a liquid, or a gas? The answer depends on the conditions under which it is examined. The same stuff is made to answer differently when temperature, pressure, or surface conditions are changed.</p>
+  </div>
+
+  <h3>Properties or Behaviours?</h3>
+  <div class="prose">
+    <p class="highlight">
+      "An ocean traveller has even more vividly the impression that the ocean is made of waves than that it is made of water."
+      <br>&mdash; Arthur Eddington
+    </p>
+    <p>We often speak as though an object carries its properties like labels stitched into fabric. But many descriptions that sound like properties may be better understood as regular patterns of behaviour under changing conditions.</p>
+
+    <div class="fickle-aside">
+      <div class="aside-title">Properties &rarr; Behaviours</div>
+      <p>Instead of: "Water <em>has the property</em> of becoming slippery when frozen"</p>
+      <p>Try: "Water <em>becomes slippery</em> when frozen"</p>
+      <p>Instead of: "Water <em>has the property</em> of being gas-like when heated"</p>
+      <p>Try: "Water <em>behaves like a gas</em> when heated"</p>
+      <p>This is not merely a change of wording. It shifts the focus from static labels to responses. Behaviour enters wherever conditions can vary.</p>
+    </div>
+
+    <p>If a thing is perfectly at equilibrium with us, and never changes under any probing, then there is very little to say. Observation begins where interaction begins, and interaction means change. Perhaps what we call a thing is not first revealed by what it <em>is</em>, but by how it <em>responds</em>.</p>
+  </div>
+
+  <h3>Same Stuff, Different Questions</h3>
+  <div class="prose">
+    <p>A substance does not present all of itself at once. It presents one face when cooled, another when compressed, another when stirred, and another when heated. So perhaps what we call a property is not a permanent label attached to a thing, but a <em>regular answer to a regular question</em>.</p>
+    <p>Ask water what it does under cold conditions and it answers with rigidity. Ask the same water what it does under heat and it answers with flow, then vapour. The thing has not vanished. What has changed is the circumstance under which it is interrogated.</p>
+
+    <div class="fickle-aside">
+      <div class="aside-title">Key Shift</div>
+      <p>Many so-called properties may be better understood as <em>behaviours under conditions</em>. We do not passively read the world. We bring conditions, instruments and prior experience to every encounter.</p>
+    </div>
+
+    <p>This matters for everything that follows. When we write equations in physics, we are not transcribing the secret names of things. We are describing <em>patterns of response</em> under specified conditions. The equations are structural. The stuff is fickle.</p>
+    <a class="cross-link" href="https://leelemacjames.github.io/fickleStuff/" target="_blank" rel="noopener">Read the full essay: Fickle Stuff In Of Itself &rarr;</a>
+  </div>
+
+  <h3>From Observation to Structure</h3>
+  <div class="prose">
+    <p>We can now state the philosophical starting point for the rest of this piece. Physics does two things at once. It takes our sensory observations and reasons beyond them. And it asserts that different phenomena, despite looking very different, share <strong>common mathematical structure</strong>.</p>
+    <p>The "convenience" that Poincare refers to is a product of our particular size and our sensory modes of interaction with the universe. Whether we passively move our measuring instruments or actively move the source of a phenomenon, the resulting multitude of perspectives correlates with a unique set of events. The equations we write to capture this are not the stuff itself. They are the patterns we have found in its responses.</p>
+    <p>At Year 11 we will meet the first structural equation and ask: what kind of equation is it, and what does it leave unsaid?</p>
+  </div>
+
+  <div class="mindmap-container">
+    <div class="mindmap-label">
+      <span>Mind Map: Senses, Observation and Fickle Stuff</span>
+      <span class="mindmap-hint">hover nodes for detail</span>
+    </div>
+    <canvas id="map-y10" width="860" height="520"></canvas>
+  </div>
+
+  <div class="advance-row">
+    <button class="advance-btn" onclick="activateLevel('y11')">Continue to Year 11 &rarr;</button>
+  </div>
+</section>
+
+<!-- ======================== YEAR 11 ======================== -->
+<section class="level-section" data-level="y11">
+  <span class="level-badge">Year 11 &middot; Forces, Laws and Notation</span>
+  <h2>The Force as Placeholder</h2>
+
+  <div class="prose">
+    <p>In Year 10 we said physics looks for structural similarities across phenomena. Now we meet the most famous structural equation in physics. But before we can read it, we need to talk about how physicists write things down.</p>
+  </div>
+
+  <h3>Why So Many Subscripts?</h3>
+  <div class="prose">
+    <p>Physics has a labelling problem. A single object might have mass, position, velocity, charge, temperature, and spin. Each needs its own symbol. On top of that, the <em>same kind</em> of quantity might appear many times: three forces pulling on a box, five resistors in a circuit, a dozen particles in a gas.</p>
+    <p>Subscripts are how we keep track. When you see \( F_e \) and \( F_g \), the letter \( F \) tells you "this is a force." The small letter underneath tells you <em>which kind</em>. Think of subscripts as name-tags at a conference where everyone's first name is Force.</p>
+
+    <div class="notation-aside">
+      <div class="aside-title">Notation Primer: Subscripts</div>
+      <p>\( F_e \) = force due to <strong>e</strong>lasticity (a spring)</p>
+      <p>\( F_g \) = force due to <strong>g</strong>ravity</p>
+      <p>\( F_f \) = force due to <strong>f</strong>riction</p>
+      <p>\( F_1, F_2, F_3 \) = the first, second, third force (when we just want to number them)</p>
+      <p>The subscript does not change the physics. It is a label, not an operation. You will see subscripts on almost every quantity in physics because there are so many things to name.</p>
+    </div>
+  </div>
+
+  <h3>What Does \( \sum \) Mean?</h3>
+  <div class="prose">
+    <p>The Greek capital sigma, \( \sum \), is shorthand for "add them all up." If three forces act on a box:</p>
+    <p style="text-align:center; font-size:1.05rem;">\( \sum F = F_1 + F_2 + F_3 \)</p>
+    <p>That is all it means. It saves you writing a potentially long list. When only <em>one</em> force acts, the sum collapses: \( \sum F \) just equals that single force. So when we later write a constitutive law like \( F_e = -k\Delta x \) and plug it in on the left, we are saying: "in this problem there is only one force, and here is what it is."</p>
+  </div>
+
+  <h3>What Does \( \ddot{x} \) Mean?</h3>
+  <div class="prose">
+    <p>Position is \( x \). How fast position changes is velocity, and Newton wrote this as \( \dot{x} \) (one dot = first rate of change). How fast velocity itself changes is acceleration: \( \ddot{x} \) (two dots = second rate of change). This is the same thing your textbook calls \( a \).</p>
+
+    <div class="notation-aside">
+      <div class="aside-title">Notation Primer: Newton's Dots</div>
+      <p>\( x \) = position (where something is)</p>
+      <p>\( \dot{x} \) = velocity (how fast position changes) = \( v \)</p>
+      <p>\( \ddot{x} \) = acceleration (how fast velocity changes) = \( a \)</p>
+      <p>So \( m\ddot{x} \) is just another way of writing \( ma \). Newton invented the dot notation. Leibniz preferred \( \frac{d^2x}{dt^2} \). Both mean the same thing.</p>
+    </div>
+  </div>
+
+  <h3>Newton's Second Law: The Structural Equation</h3>
+  <div class="prose">
+    <p>Now we can read the full statement:</p>
+
+    <div class="eq-card">
+      <div class="eq-title">Newton's Second Law (structural)</div>
+      <div>$$\sum F = m\ddot{x}$$</div>
+      <div class="eq-note">"The total of all forces equals mass times acceleration." This is a <strong>structural</strong> law. It tells you what acceleration <em>requires</em> (a net force) but says nothing about what that force actually is.</div>
+    </div>
+
+    <p>The left-hand side is a placeholder. It says: "whatever forces are present, add them up and put the result here." The right-hand side is fixed: mass times acceleration. The job of filling in the left side falls to a different kind of equation entirely.</p>
+  </div>
+
+  <h3>Constitutive Equations: What the Force Actually Is</h3>
+  <div class="prose">
+    <p>A <strong>constitutive equation</strong> tells you the nature of a specific force. It describes a specific material or interaction. Hooke's law says a spring pushes back in proportion to how far you stretch it. Newton's law of gravitation says masses attract inversely with the square of their distance.</p>
+
+    <div class="eq-card">
+      <div class="eq-title">Hooke's Law (constitutive)</div>
+      <div>$$F_e = -k\,\Delta x$$</div>
+      <div class="eq-note">The subscript \( e \) labels this as the elastic force. The minus sign says the spring opposes the stretch. \( k \) is the spring constant (stiffness). \( \Delta x \) is how far you stretched it.</div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">Newton's Gravitation (constitutive)</div>
+      <div>$$F_g = G\frac{Mm}{r^2}$$</div>
+      <div class="eq-note">The subscript \( g \) labels this as the gravitational force. \( M \) and \( m \) are the two masses (big and small, another subscript convention). \( r \) is the distance between them. \( G \) is a universal constant.</div>
+    </div>
+
+    <p>If only the spring acts, the sum on the left reduces to one term: \( \sum F = F_e = -k\Delta x \). The structural equation becomes \( -k\Delta x = m\ddot{x} \). The placeholder is filled. A concrete material description has been plugged into the abstract framework.</p>
+    <p>If both a spring and gravity act, \( \sum F = F_e + F_g \). The structural stage now hosts two constitutive actors at once. This is why the \( \sum \) is there: it allows for multiple constitutive laws to contribute simultaneously.</p>
+    <p>The word "constitutive" captures both ideas: <em>establishing</em> the nature of something, and <em>forming a part</em> of a larger picture. Hooke's law constitutes the spring as a physical object.</p>
+  </div>
+
+  <div class="mindmap-container">
+    <div class="mindmap-label">
+      <span>Mind Map: Notation, Structure and Constitution</span>
+      <span class="mindmap-hint">hover nodes for detail</span>
+    </div>
+    <canvas id="map-y11" width="860" height="500"></canvas>
+  </div>
+
+  <div class="advance-row">
+    <button class="advance-btn" onclick="activateLevel('dp')">Continue to Diploma &rarr;</button>
+  </div>
+</section>
+
+<!-- ======================== DIPLOMA ======================== -->
+<section class="level-section" data-level="dp">
+  <span class="level-badge">Diploma &middot; The Copula Pattern</span>
+  <h2>Equations of State and the Copula</h2>
+
+  <div class="prose">
+    <p>At Year 11 we saw Hooke's law link force to displacement for a spring. That was one constitutive equation for one material. But the same pattern appears everywhere in physics. Constitutive equations act as the <strong>copula</strong>: they join two sides of a description by telling you what the material <em>does</em>.</p>
+  </div>
+
+  <h3>Starting Simple: Hooke's Law as Template</h3>
+  <div class="prose">
+    <p>Think of Hooke's law not just as "the spring equation" but as a template. It takes a <strong>configuration variable</strong> (how far the spring is stretched, \( \Delta x \)) and links it to a <strong>source variable</strong> (the restoring force, \( F \)) through a <strong>material property</strong> (the stiffness, \( k \)).</p>
+
+    <div class="eq-card">
+      <div class="eq-title">Hooke's Law as Copula</div>
+      <div>$$\underbrace{F_e}_{\text{source}} = \underbrace{-k}_{\text{material}} \cdot \underbrace{\Delta x}_{\text{configuration}}$$</div>
+      <div class="eq-note">Configuration (how far you stretched it) &rarr; material property (how stiff it is) &rarr; source (what force results). This is the copula pattern.</div>
+    </div>
+  </div>
+
+  <h3>Equations of State: The Gas Law</h3>
+  <div class="prose">
+    <p>The ideal gas law is one of the first equations of state you meet. It connects pressure, volume and temperature for a gas. It is constitutive: it tells you how the state of the substance responds to changes in its conditions.</p>
+
+    <div class="eq-card">
+      <div class="eq-title">Ideal Gas Law (equation of state)</div>
+      <div>$$PV = nRT$$</div>
+      <div class="eq-note">Here we meet two important kinds of variable. Pressure \( P \) and temperature \( T \) are <strong>intensive</strong>: they do not change if you double the amount of gas. Volume \( V \) and amount \( n \) are <strong>extensive</strong>: they scale with quantity. The gas constant \( R \) is the material coupling.</div>
+    </div>
+
+    <p><strong>Intensive</strong> variables (pressure, temperature, density) are scale-independent. If you split a gas in half, each half has the same pressure and temperature. <strong>Extensive</strong> variables (volume, mass, total charge) change with the size of the system. This distinction matters because a measuring rod expands with temperature (it is extensive). A light ray does not. This is why we prefer light as a fundamental measuring tool.</p>
+  </div>
+
+  <h3>Ohm's Law: Same Pattern, Different Physics</h3>
+  <div class="prose">
+    <p>Ohm's law relates the voltage across a resistor to the current through it. It is a constitutive equation for a conducting material. Compare the pattern directly:</p>
+
+    <div class="eq-card">
+      <div class="eq-title">Ohm's Law (constitutive)</div>
+      <div>$$\underbrace{V}_{\text{configuration}} = \underbrace{R}_{\text{material}} \cdot \underbrace{I}_{\text{source}}$$</div>
+      <div class="eq-note">Voltage (the electrical "landscape") linked to current (what flows through) by resistance (the material property). Same copula as Hooke. Different physics, identical structure.</div>
+    </div>
+
+    <p>Hooke: stiffness links stretch to force. Gas law: \( R \) links thermodynamic state variables. Ohm: resistance links voltage to current. In every case, a material property sits between two kinds of variable. The copula is always about the material.</p>
+  </div>
+
+  <h3>The Triage: Configuration, Source and Constitutive</h3>
+  <div class="prose">
+    <p>Now we can state the general organising principle. Every equation in physics can be sorted into one of three types:</p>
+    <p><strong>Configuration variables</strong> describe how a system is arranged: position, displacement, electric potential, strain. Think of these as the geometry of the situation.</p>
+    <p><strong>Source variables</strong> describe what drives the system: force, charge density, applied stress, current. These are the causes and flows.</p>
+    <p><strong>Constitutive equations</strong> are the copula between them. They express the material nature of the stuff involved. Hooke, Ohm, the gas law, and many others all have this structure.</p>
+    <p>Meanwhile, <strong>structural equations</strong> like Newton's Second Law, conservation laws and balance equations provide the framework. They are material-independent. You can swap in any constitutive law and the framework still holds. Poincare called this choosing the most "convenient" geometry. The powerful field equations of physics (like Poisson's equation) arise when structural equations from the configuration side are combined with those from the source side, mediated by constitutive relations.</p>
+  </div>
+
+  <div class="mindmap-container">
+    <div class="mindmap-label">
+      <span>Mind Map: The Copula Pattern</span>
+      <span class="mindmap-hint">hover nodes for detail</span>
+    </div>
+    <canvas id="map-dp" width="860" height="540"></canvas>
+  </div>
+
+  <div class="advance-row">
+    <button class="advance-btn" onclick="activateLevel('ug')">Continue to Undergrad &rarr;</button>
+  </div>
+</section>
+
+<!-- ======================== UNDERGRAD ======================== -->
+<section class="level-section" data-level="ug">
+  <span class="level-badge">Undergrad &middot; Fields, Circularity and Feynman's Regress</span>
+  <h2>Materialism Borne of Harmonic Oscillators</h2>
+
+  <h3>Maxwell and the Need for Constitutive Relations</h3>
+  <div class="prose">
+    <p>Maxwell's field equations describe electromagnetic fields in a vacuum propagating at an invariant speed \( c \). They are structural equations. They do not in themselves constitute the whole picture of reality in a material medium.</p>
+    <p>As space possesses material both extensively (as a holder of substance) and possibly intensively (as a substrate in itself), constitutive equations are required to link auxiliary fields to the pure Maxwell fields. The displacement field \( \mathbf{D} \) is related to the electric field \( \mathbf{E} \) through the polarising properties of the medium:</p>
+
+    <div class="eq-card">
+      <div class="eq-title">Maxwell's Constitutive Relation</div>
+      <div>$$\underbrace{\mathbf{D}}_{\text{source}} = \underbrace{\varepsilon}_{\text{material}} \cdot \underbrace{\mathbf{E}}_{\text{configuration}}$$</div>
+      <div class="eq-note">The copula pattern again. Configuration (\( \mathbf{E} \), the field) linked to source (\( \mathbf{D} \), what charges experience) through the material property (\( \varepsilon \), the permittivity). Compare with Hooke (\( F = k \cdot \Delta x \)) and Ohm (\( V = R \cdot I \)).</div>
+    </div>
+
+    <p>Poisson's equation is the archetype of what happens when you combine structural equations from both the configuration and source sides:</p>
+
+    <div class="eq-card">
+      <div class="eq-title">Poisson's Equation (combined structural)</div>
+      <div>$$\nabla^2 \phi = -\frac{\rho}{\varepsilon_0}$$</div>
+      <div class="eq-note">A configuration equation (relating potential \( \phi \) to the field via \( \nabla \)) combined with a source equation (relating field divergence to charge density \( \rho \)). All wave-field equations are constructed this way.</div>
+    </div>
+  </div>
+
+  <h3>The Tautology at the Bottom</h3>
+  <div class="prose">
+    <p>Quantum Field Theory tells us that all matter arises from excitations of omnipresent, interleaving fermionic fields. Each field mode behaves as a harmonic oscillator. The force law governing that oscillator is Hooke's constitutive relation, \( F = -k\Delta x \).</p>
+    <p>This is tautological. The "fundamental" description of reality appeals to the same phenomenological spring law we introduced at Year 11 as a mere approximation. The aggregate constitutive law becomes the source feeding into the structural equation. Descriptive at root and yet fundamental in our quantum picture.</p>
+    <p class="highlight">We stop short in our explanation by conceding to the analogy of a decompressing spring of which we only have a mere phenomenological description. We have displaced our mechanistic pretensions of a true explanation with a hokey model.</p>
+    <p>Presumably we could invoke, in a circular regress, a full quantum mechanical description of that decompressing and compressing spring?</p>
+  </div>
+
+  <h3>Feynman's Regress</h3>
+  <div class="prose">
+    <p>Feynman, asked "what is the feeling when two magnets are brought together?", conceded that he could not give a suitable answer without first agreeing on the terms of reference. He could say the feeling was akin to an elastic band pulling the magnets together. But that elastic band can only be explained in terms of the very electric field forces he was trying to explain magnetism with.</p>
+    <p>One physicist's elastic band is another's harmonically oscillating spring. The circularity is not a failure. It reveals the structure of physical explanation itself: constitutive descriptions at one level become structural inputs at another. The hierarchy is real even if the bottom is, in some sense, missing.</p>
+  </div>
+
+  <div class="mindmap-container">
+    <div class="mindmap-label">
+      <span>Mind Map: The Circular Regress</span>
+      <span class="mindmap-hint">hover nodes for detail</span>
+    </div>
+    <canvas id="map-ug" width="860" height="560"></canvas>
+  </div>
+
+  <div class="advance-row" style="border-top: none; justify-content: center;">
+    <span style="font-family: var(--serif); font-style: italic; color: var(--text-dim); font-size: 0.95rem;">
+      "One physicist's elastic band is another's harmonically oscillating spring."
+    </span>
+  </div>
+</section>
+
+<script>
+// ====== LEVEL NAVIGATION (with lazy map init) ======
+const tabs = document.querySelectorAll('.level-tab');
+const sections = document.querySelectorAll('.level-section');
+const pendingMaps = {};
+
+function activateLevel(level) {
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.level === level));
+  sections.forEach(s => s.classList.toggle('visible', s.dataset.level === level));
+  window.scrollTo({ top: document.querySelector('.level-nav').offsetTop, behavior: 'smooth' });
+  // Wait one frame so the section has display:block and canvas has dimensions
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (pendingMaps[level]) {
+        pendingMaps[level].forEach(fn => fn());
+        delete pendingMaps[level];
+      }
+    });
+  });
+}
+tabs.forEach(t => t.addEventListener('click', () => activateLevel(t.dataset.level)));
+
+// ====== TOOLTIP ======
+const tooltip = document.getElementById('tooltip');
+const dpr = window.devicePixelRatio || 1;
+const accentColors = { y10:'#e09f3e', y11:'#9b5de5', dp:'#00bbf9', ug:'#f15bb5' };
+
+function hexToRGBA(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// ====== MIND MAP ENGINE ======
+class MindMap {
+  constructor(canvasId, nodes, edges, accent) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    this.nodes = nodes; this.edges = edges;
+    this.accent = accent; this.hovered = null; this.animT = 0;
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.canvas.addEventListener('mousemove', e => this.onMouse(e));
+    this.canvas.addEventListener('mouseleave', () => this.onLeave());
+    this.canvas.addEventListener('touchstart', e => this.onTouch(e), { passive: true });
+    this.animate();
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width === 0) return; // not visible yet
+    this.w = rect.width; this.h = rect.height;
+    this.canvas.width = this.w * dpr;
+    this.canvas.height = this.h * dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  getNodeAt(mx, my) {
+    for (let i = this.nodes.length - 1; i >= 0; i--) {
+      const n = this.nodes[i];
+      if (Math.hypot(mx - n.x*this.w, my - n.y*this.h) < (n.r||28)+6) return n;
+    }
+    return null;
+  }
+
+  onMouse(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const node = this.getNodeAt(e.clientX-rect.left, e.clientY-rect.top);
+    if (node && node.tip) {
+      this.hovered = node; tooltip.textContent = node.tip;
+      tooltip.classList.add('show');
+      let tx = e.clientX+14, ty = e.clientY-10;
+      if (tx+290>window.innerWidth) tx = e.clientX-290;
+      if (ty+80>window.innerHeight) ty = e.clientY-80;
+      tooltip.style.left = tx+'px'; tooltip.style.top = ty+'px';
+      this.canvas.style.cursor = 'pointer';
+    } else { this.hovered=null; tooltip.classList.remove('show'); this.canvas.style.cursor='default'; }
+  }
+
+  onTouch(e) {
+    const t=e.touches[0], rect=this.canvas.getBoundingClientRect();
+    const node=this.getNodeAt(t.clientX-rect.left, t.clientY-rect.top);
+    if (node&&node.tip) {
+      this.hovered=node; tooltip.textContent=node.tip;
+      tooltip.classList.add('show');
+      tooltip.style.left=(t.clientX+10)+'px'; tooltip.style.top=(t.clientY-50)+'px';
+    } else { this.hovered=null; tooltip.classList.remove('show'); }
+  }
+
+  onLeave() { this.hovered=null; tooltip.classList.remove('show'); this.canvas.style.cursor='default'; }
+
+  draw() {
+    const ctx=this.ctx, w=this.w, h=this.h;
+    if (!w) return;
+    ctx.clearRect(0,0,w,h);
+    for (const e of this.edges) {
+      const a=this.nodes[e[0]], b=this.nodes[e[1]];
+      const ax=a.x*w,ay=a.y*h,bx=b.x*w,by=b.y*h;
+      ctx.beginPath(); ctx.moveTo(ax,ay);
+      ctx.quadraticCurveTo((ax+bx)/2+(ay-by)*0.10,(ay+by)/2+(bx-ax)*0.10, bx,by);
+      ctx.strokeStyle=hexToRGBA(this.accent,0.18); ctx.lineWidth=1.2; ctx.stroke();
+    }
+    const t=this.animT;
+    for (const n of this.nodes) {
+      const x=n.x*w, y=n.y*h, r=n.r||28;
+      const isHov=this.hovered===n, isRoot=n.root;
+      const pulse=isRoot?1+0.04*Math.sin(t*2):1;
+      if (isHov||isRoot) {
+        const grad=ctx.createRadialGradient(x,y,r*0.5,x,y,r*2.5);
+        grad.addColorStop(0,hexToRGBA(this.accent,isHov?0.18:0.08));
+        grad.addColorStop(1,'transparent');
+        ctx.beginPath(); ctx.arc(x,y,r*2.5,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(x,y,r*pulse,0,Math.PI*2);
+      ctx.fillStyle=isHov?hexToRGBA(this.accent,0.25):'#181d27'; ctx.fill();
+      ctx.strokeStyle=isHov?this.accent:hexToRGBA(this.accent,0.4);
+      ctx.lineWidth=isHov?2:1; ctx.stroke();
+      ctx.fillStyle=isHov?'#fff':'#c8cdd6';
+      ctx.font=`${isRoot?'500':'400'} ${n.fontSize||11}px 'IBM Plex Sans',sans-serif`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      const lines=n.label.split('\n'), lh=(n.fontSize||11)+3;
+      const sy=y-((lines.length-1)*lh)/2;
+      lines.forEach((l,i)=>ctx.fillText(l,x,sy+i*lh));
+    }
+  }
+
+  animate() { this.animT+=0.016; this.draw(); requestAnimationFrame(()=>this.animate()); }
+}
+
+function registerMap(canvasId, level, nodes, edges, accent) {
+  const init = () => new MindMap(canvasId, nodes, edges, accent);
+  const sec = document.querySelector(`.level-section[data-level="${level}"]`);
+  if (sec && sec.classList.contains('visible')) {
+    init();
+  } else {
+    if (!pendingMaps[level]) pendingMaps[level] = [];
+    pendingMaps[level].push(init);
+  }
+}
+
+// ====== Y10 MAP ======
+registerMap('map-y10', 'y10', [
+  { x:0.50, y:0.10, label:'Physics\nBegins', r:36, root:true, fontSize:13,
+    tip:'Physics starts from sensory experience and proceeds by reasoning about what lies beneath. But what we find depends on how we look.' },
+  { x:0.14, y:0.28, label:'Touch', r:28,
+    tip:'Contact with materials feels mechanical but is electrostatic. Touch tells us the rod is straight.' },
+  { x:0.38, y:0.28, label:'Sight', r:28,
+    tip:'A rod in water looks bent. Light refracts at the boundary between media of different optical density.' },
+  { x:0.62, y:0.28, label:'Reasoning', r:30,
+    tip:'We resolve sensory conflicts by deduction: the rod is straight, the refraction is optical.' },
+  { x:0.86, y:0.28, label:'Conservation\nLaws', r:30,
+    tip:'Burning paper loses mass; burning iron wool gains it. From a broader view, mass is conserved.' },
+  { x:0.25, y:0.52, label:'Snowflake\nExperiment', r:34, fontSize:11,
+    tip:'The same substance (water) reveals different states depending on how we probe it: solid on cold metal, liquid on warm skin, vapour over fire. What is the stuff in itself?' },
+  { x:0.75, y:0.52, label:'Properties\nor Behaviours?', r:34, fontSize:11,
+    tip:'Many "properties" are better understood as behaviours under conditions. Water becomes slippery when frozen. It does not carry slipperiness as a permanent label.' },
+  { x:0.50, y:0.52, label:'Fickle\nStuff', r:32, fontSize:12,
+    tip:'The same stuff answers differently when the conditions change. What we call a property may be a regular answer to a regular question.' },
+  { x:0.50, y:0.76, label:'Patterns of\nResponse', r:34, fontSize:12,
+    tip:'Observation begins where interaction begins. Equations describe patterns of response under specified conditions, not the secret names of things.' },
+  { x:0.20, y:0.76, label:'Conditions\nMatter', r:28,
+    tip:'We do not passively read the world. We bring conditions, instruments and prior experience to every encounter.' },
+  { x:0.80, y:0.76, label:'Structural\nSimilarity', r:30,
+    tip:'Despite fickle appearances, different phenomena share common mathematical structure. This is the foundational assertion of physics.' },
+  { x:0.50, y:0.94, label:'Equations\nDescribe\nStructure', r:32, fontSize:10,
+    tip:'The equations we write are not the stuff itself. They are the patterns we have found in its responses. At Year 11 we meet the first structural equation.' },
+], [
+  [0,1],[0,2],[0,3],[0,4],[1,5],[2,5],[3,6],[4,6],[5,7],[6,7],[7,8],[5,9],[6,10],[8,9],[8,10],[8,11],[9,11],[10,11]
+], accentColors.y10);
+
+// ====== Y11 MAP ======
+registerMap('map-y11', 'y11', [
+  { x:0.50, y:0.07, label:'\u03A3F = m\u00e4', r:38, root:true, fontSize:13,
+    tip:'Newton\'s Second Law. The total force equals mass times acceleration. A structural equation: it provides the framework without specifying the force.' },
+  { x:0.14, y:0.24, label:'\u03A3 means\n"add all"', r:30,
+    tip:'Greek capital sigma. Shorthand for summation. Three forces? \u03A3F = F\u2081+F\u2082+F\u2083. One force? The sum is just that force.' },
+  { x:0.50, y:0.24, label:'Dots =\nrate of\nchange', r:30,
+    tip:'One dot over x = velocity. Two dots = acceleration. Newton\'s notation. So m times x-double-dot is just ma.' },
+  { x:0.86, y:0.24, label:'Subscripts\n= name\ntags', r:30,
+    tip:'Physics has so many things to label. F_e = elastic force, F_g = gravitational force, F_1 = first force. The subscript is a label, not an operation.' },
+  { x:0.50, y:0.44, label:'Force as\nPlaceholder', r:36, fontSize:12,
+    tip:'The left side of Newton II is a placeholder. It says: whatever forces act, add them and put the total here. The right side (ma) is fixed.' },
+  { x:0.20, y:0.62, label:'Hooke\nF\u2091 = \u2013k\u0394x', r:32,
+    tip:'Constitutive: describes how a spring responds. Stiffness k times stretch \u0394x gives the restoring force. Fills the placeholder on the left.' },
+  { x:0.80, y:0.62, label:'Gravity\nF\u1d4d = GMm/r\u00b2', r:32,
+    tip:'Constitutive: describes how masses attract. Another actor that fills the structural stage.' },
+  { x:0.50, y:0.72, label:'Plug In:\n\u03A3F = F\u2091', r:30,
+    tip:'When only one force acts the sum collapses. \u03A3F = F\u2091 = \u2013k\u0394x. The placeholder is filled. The structural equation becomes \u2013k\u0394x = ma.' },
+  { x:0.50, y:0.92, label:'Structural\nvs\nConstitutive', r:38, fontSize:11,
+    tip:'Structural = material-independent framework (the stage). Constitutive = material-specific description (the actors). This distinction organises all of physics.' },
+  { x:0.20, y:0.88, label:'Material\nNature', r:26,
+    tip:'"Constitutive" means both establishing the nature of something and forming a part of a larger system.' },
+  { x:0.80, y:0.88, label:'Framework\n(Stage)', r:26,
+    tip:'The structural law provides the stage. You can swap constitutive actors without changing the stage itself.' },
+], [
+  [0,1],[0,2],[0,3],[1,4],[2,4],[3,5],[3,6],[4,5],[4,6],[5,7],[6,7],[7,8],[5,9],[6,10],[8,9],[8,10]
+], accentColors.y11);
+
+// ====== DP MAP ======
+registerMap('map-dp', 'dp', [
+  { x:0.50, y:0.06, label:'The Copula\nPattern', r:38, root:true, fontSize:13,
+    tip:'Constitutive equations always sit between a configuration variable and a source variable, linked through a material property. This is the copula.' },
+  { x:0.14, y:0.24, label:'Hooke\nF = \u2013k\u0394x', r:30,
+    tip:'Configuration (\u0394x, stretch) \u2192 material (k, stiffness) \u2192 source (F, force). The original template.' },
+  { x:0.50, y:0.24, label:'Gas Law\nPV = nRT', r:32,
+    tip:'An equation of state. Links intensive variables (P, T) to extensive ones (V, n) through the gas constant R.' },
+  { x:0.86, y:0.24, label:'Ohm\nV = IR', r:30,
+    tip:'Configuration (V, voltage) \u2192 material (R, resistance) \u2192 source (I, current). Same copula, different physics.' },
+  { x:0.20, y:0.46, label:'Configuration\nVariables', r:32,
+    tip:'Describe arrangement: position, displacement, electric potential, strain. The geometric/kinematic side of the description.' },
+  { x:0.80, y:0.46, label:'Source\nVariables', r:32,
+    tip:'Describe what drives: force, charge density, stress, current. The dynamic/causal side.' },
+  { x:0.50, y:0.46, label:'Material\nProperty', r:30,
+    tip:'The coupling: stiffness k, resistance R, permittivity \u03B5, gas constant R. Always sits between configuration and source.' },
+  { x:0.20, y:0.68, label:'Intensive\n(scale-free)', r:28,
+    tip:'Pressure, temperature, density. Do not change if you double the system size. Characterise the thermodynamic state.' },
+  { x:0.80, y:0.68, label:'Extensive\n(scales)', r:28,
+    tip:'Volume, mass, total charge. Scale with system size. A rod expands with temperature; a light ray does not.' },
+  { x:0.50, y:0.68, label:'Structural\nEquations', r:32,
+    tip:'Newton II, conservation laws, balance equations. Material-independent frameworks. The stage on which constitutive actors perform.' },
+  { x:0.50, y:0.90, label:'Field\nEquations', r:30,
+    tip:'Combining structural equations from the configuration and source sides, mediated by constitutive relations, yields field equations like Poisson\'s. This is how all wave equations are built.' },
+], [
+  [0,1],[0,2],[0,3],[1,4],[1,6],[2,6],[2,7],[2,8],[3,5],[3,6],[4,6],[5,6],[4,7],[5,8],[6,9],[9,10],[7,8],[1,9],[3,9]
+], accentColors.dp);
+
+// ====== UG MAP ======
+registerMap('map-ug', 'ug', [
+  { x:0.50, y:0.06, label:'QFT', r:36, root:true, fontSize:14,
+    tip:'Quantum Field Theory: all matter arises from excitations of omnipresent fermionic fields.' },
+  { x:0.16, y:0.22, label:'Maxwell\n(structural)', r:30,
+    tip:'Maxwell\'s equations describe fields in vacuum at invariant c. They are structural: they need constitutive relations for real media.' },
+  { x:0.84, y:0.22, label:'D = \u03B5E\n(copula)', r:30,
+    tip:'The copula linking E (configuration) to D (source) through permittivity \u03B5. Same pattern as Hooke and Ohm.' },
+  { x:0.50, y:0.28, label:'Poisson\n\u2207\u00b2\u03C6 = \u2013\u03C1/\u03B5\u2080', r:34, fontSize:10,
+    tip:'Combining structural equations from configuration and source sides yields field equations. All wave equations are built this way.' },
+  { x:0.20, y:0.46, label:'Field\nModes', r:28,
+    tip:'Each QFT field mode behaves as a harmonic oscillator. The quantum vacuum is a collection of zero-point oscillators.' },
+  { x:0.80, y:0.46, label:'Harmonic\nOscillator', r:30,
+    tip:'The universal building block. Governed by F = \u2013k\u0394x. A constitutive law repurposed as fundamental.' },
+  { x:0.50, y:0.50, label:'Hooke\nReturns', r:34, fontSize:12,
+    tip:'The same "mere approximation" from Year 11 now sits at the foundation of our most fundamental theory. The tautology is structural.' },
+  { x:0.20, y:0.68, label:'Constitutive\n\u2192 Source', r:30,
+    tip:'What was a phenomenological description (Hooke) becomes the source feeding the structural equation. Levels intertwine.' },
+  { x:0.80, y:0.68, label:'Description\n\u2260 Mechanism', r:30,
+    tip:'We have displaced mechanistic pretension with a model. The "explanation" is a successful description, not a causal mechanism.' },
+  { x:0.50, y:0.76, label:'Feynman\'s\nRegress', r:36, fontSize:12,
+    tip:'The feeling of magnets? Like an elastic band. But the band is explained by the very forces you are trying to explain. The circle closes.' },
+  { x:0.28, y:0.93, label:'Elastic\nBand', r:26,
+    tip:'One physicist\'s analogy. But the elasticity is itself electromagnetic. The copula at one level becomes the source at another.' },
+  { x:0.72, y:0.93, label:'Oscillating\nSpring', r:26,
+    tip:'Another physicist\'s analogy. Hooke\'s law all the way down. The hierarchy is real even if the bottom is missing.' },
+], [
+  [0,1],[0,2],[1,3],[2,3],[0,4],[0,5],[4,5],[4,6],[5,6],[6,7],[6,8],[7,9],[8,9],[9,10],[9,11],[10,11],[7,8]
+], accentColors.ug);
+
+// ====== KaTeX ======
+renderMathInElement(document.body, {
+  delimiters: [
+    { left: '$$', right: '$$', display: true },
+    { left: '\\(', right: '\\)', display: false },
+  ],
+  throwOnError: false
+});
+</script>
+</body>
+</html>
